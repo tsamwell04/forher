@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        /* --- The Romantic Theme --- */
+        :root {
+            --bg-color: #4a0e16;
+            --text-color: #ffcad4;
+            --highlight-color: #ffffff;
+            --accent-pink: #d63384;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #86162a 0%, #290509 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        /* Floating Hearts Background Animation */
+        .hearts-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.1);
+            animation: float 10s infinite ease-in;
+            font-size: 20px;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* --- Lyrics Container --- */
+        #lyrics-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 600px;
+            height: 70vh; /* Shows a few lines at a time */
+            overflow-y: auto;
+            text-align: left;
+            padding: 20px;
+            /* Hide scrollbar for clean look */
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+            mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+        }
+
+        #lyrics-container::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        .line {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            opacity: 0.3; /* Inactive lines are dim */
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            filter: blur(1px);
+            transform: scale(0.95);
+            font-weight: 500;
+        }
+
+        .line:hover {
+            opacity: 0.6; /* Hover hint */
+        }
+
+        /* The Active Line Style */
+        .line.active {
+            opacity: 1;
+            transform: scale(1.05);
+            color: var(--highlight-color);
+            filter: blur(0);
+            text-shadow: 0 0 15px rgba(214, 51, 132, 0.6);
+            font-weight: 700;
+        }
+
+        /* Mobile adjustment */
+        @media (max-width: 600px) {
+            .line { font-size: 1.2rem; }
+        }
+        
+        /* Start Button overlay */
+        #start-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            flex-direction: column;
+        }
+        
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: var(--accent-pink);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(214, 51, 132, 0.5);
+            transition: transform 0.2s;
+        }
+        
+        button:hover { transform: scale(1.1); }
+
+    </style>
+</head>
+<body>
+
+    <div class="hearts-bg" id="hearts-container"></div>
+
+    <div id="start-overlay">
+        <h1 style="color:white; margin-bottom: 20px;">For My Valentine 🌹</h1>
+        <button onclick="startExperience()">Read My Heart</button>
+    </div>
+
+    <div id="lyrics-container">
+        </div>
+
+    <script>
+        // Data Structure: Text and a manual duration multiplier for better pacing
+        const lyricsData = [
+            { text: "Everyone worried about February 14th, but they don't know that I want to be the 1 that is 4 for you. 💘", duration: 5500 },
+            { text: "Your beauty is the most captivating thing I've ever witnessed. 😍", duration: 4000 },
+            { text: "When I see you, I understand why men used to go to war over beautiful women because I actually would fight against the world, just for you. ⚔️🛡️", duration: 7500 },
+            { text: "I want you to know how much you mean to me. 🥺", duration: 3000 },
+            { text: "Like an onion (which you don't like), I want to experience every layer of you, the pretty and the parts which might be not-so-pretty. 🧅✨", duration: 6500 },
+            { text: "I know you might have trust issues or can't even seem to believe I am being sincere with you. 🥀", duration: 5500 },
+            { text: "One thing I'll ask you is to just trust me and I won't ever make you regret that decision. 🤞❤️", duration: 5000 },
+            { text: "You are the one I wanna be with 💑", duration: 3000 },
+            { text: "You are the one I wanna have all beautiful experiences with 🎢", duration: 3500 },
+            { text: "You are the one I wanna to be able to share everything with 💌", duration: 3500 },
+            { text: "And if you will allow me... 🌹", duration: 2500 },
+            { text: "I wanna be your man 🤵", duration: 3000 },
+            { text: "I wanna be right in your heart 💖", duration: 5000 }
+        ];
+
+        const container = document.getElementById('lyrics-container');
+        let currentIndex = 0;
+        let timer = null;
+
+        // 1. Initialize the DOM elements
+        function init() {
+            lyricsData.forEach((lineData, index) => {
+                const div = document.createElement('div');
+                div.classList.add('line');
+                div.textContent = lineData.text;
+                div.dataset.index = index; // Store index for click event
+                
+                // Add click event to jump to this line
+                div.addEventListener('click', () => {
+                    jumpToLine(index);
+                });
+
+                container.appendChild(div);
+            });
+            
+            // Generate background hearts
+            createHearts();
+        }
+
+        // 2. Main Logic to display lines
+        function playLine(index) {
+            if (index >= lyricsData.length) return; // End of text
+
+            currentIndex = index;
+            const lines = document.querySelectorAll('.line');
+            
+            // Update classes for styling
+            lines.forEach((line, i) => {
+                line.classList.remove('active');
+                if (i === index) {
+                    line.classList.add('active');
+                    // Scroll logic to keep active line centered
+                    line.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+
+            // Set timer for the next line
+            timer = setTimeout(() => {
+                playLine(index + 1);
+            }, lyricsData[index].duration);
+        }
+
+        // 3. Handle jumping to a specific line (Click interaction)
+        function jumpToLine(index) {
+            clearTimeout(timer); // Stop the current flow
+            playLine(index); // Restart flow from clicked line
+        }
+
+        // 4. Start the experience
+        function startExperience() {
+            document.getElementById('start-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('start-overlay').style.display = 'none';
+                playLine(0);
+            }, 500);
+        }
+
+        // 5. Background decoration logic
+        function createHearts() {
+            const heartContainer = document.getElementById('hearts-container');
+            const symbols = ['❤️', '💖', '💕', '🌹'];
+            for(let i=0; i<20; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heartContainer.appendChild(heart);
+            }
+        }
+
+        // Run initialization
+        init();
+
+    </script>
+</body>
+</html>
